@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Tableau de bord{% endblock %}{% block h1 %}Tableau de bord{% endblock %}
+{% block body %}<div class="stats">
+<div class="stat"><span>Clients actifs</span><b>{{ st.clients }}</b></div><div class="stat"><span>Comptes actifs</span><b>{{ st.comptes }}</b></div>
+<div class="stat {{ 'warn' if st.attente }}"><span>Opérations à valider</span><b id="stat-attente">{{ st.attente }}</b></div>
+{% for e in encours %}<div class="stat"><span>Encours en {{ e.devise }} ({{ e.n }} comptes)</span><b>{{ e.total|money(e.devise) }}</b></div>{% endfor %}</div>
+<div class="cols"><div class="card flush"><h3 style="padding:1.1rem 1.2rem 0">Dernières opérations</h3>
+{% if recent %}<table><thead><tr><th>Date</th><th>Compte</th><th>Type</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>
+{% for r in recent %}<tr><td>{{ r.date[:16] }}</td><td>{{ r.numero }}</td><td>{{ r.type|op }}</td><td class="num">{{ r.montant|money(r.devise) }}</td><td>{{ r.statut|badge }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="mut" style="padding:0 1.2rem 1.2rem">{{ "Aucune opération pour le moment." if can('historique') else "L'historique n'est pas disponible pour votre profil." }}</p>{% endif %}</div>
+<div class="card"><h3>Comptes par type</h3>{% set tot = repart|sum(attribute='n') %}{% for r in repart %}
+<div style="margin-bottom:.9rem"><div class="row2" style="margin:0"><span>{{ r.type|tchip }}</span><b>{{ r.n }}</b></div><div class="bar"><i style="width:{{ (r.n / tot * 100)|round }}%"></i></div></div>
+{% else %}<p class="mut">Aucun compte ouvert.</p>{% endfor %}</div></div>{% endblock %}

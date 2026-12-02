@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Validations{% endblock %}{% block h1 %}Opérations à valider{% endblock %}
+{% block body %}{% for r in rows %}<div class="card"><div class="row2"><div><b>{{ r.type|op }} de {{ r.montant|money(r.devise) }}</b><div class="mut small">Compte {{ r.numero }} · demandé par {{ r.employe }} le {{ r.date[:16] }}{% if r.commission %} · commission {{ r.commission|money(r.devise) }}{% endif %}</div></div>{{ r.statut|badge }}</div>
+<form method="post" action="/validations/{{ r.id }}" class="inline">{{ csrf_input() }}<input name="motif" placeholder="Motif (obligatoire pour un refus)" style="min-width:280px">
+<button class="btn primary" name="decision" value="approuver">Approuver</button><button class="btn danger" name="decision" value="refuser">Refuser</button></form></div>
+{% else %}<div class="card"><p class="mut" style="margin:0">Rien à valider pour le moment.</p></div>{% endfor %}{% endblock %}

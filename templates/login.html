@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Connexion{% endblock %}
+{% block anon %}<div class="login"><div class="login-art"><h2>BankInterne</h2><p>Clients, comptes et opérations de l'agence, au même endroit.</p></div>
+<form method="post" class="login-card">{{ csrf_input() }}<h3>Connexion</h3>
+<label>Identifiant<input name="login" required autofocus autocomplete="username"></label>
+<label>Mot de passe<input name="pwd" type="password" required autocomplete="current-password"></label>
+<button class="btn primary">Se connecter</button></form></div>{% endblock %}

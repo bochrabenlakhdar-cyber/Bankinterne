@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Opérations{% endblock %}{% block h1 %}Nouvelle opération{% endblock %}
+{% block body %}<form method="post" class="card form-grid" id="op-form" data-rates='{{ RATES|tojson }}' data-seuil="{{ seuil }}" data-sc="{{ SEUIL_COMM }}" data-tc="{{ TAUX_COMM }}">{{ csrf_input() }}
+<label>Compte<select name="compte_id" id="cpt" required><option value="">Choisir un compte</option>{% for c in comptes %}
+<option value="{{ c.id }}" data-devise="{{ c.devise }}" data-solde="{{ c.solde }}" data-plafond="{{ c.plafond }}">{{ c.client }} · {{ TYPES[c.type].LIBELLE }} · {{ c.devise }} · {{ c.numero }}</option>{% endfor %}</select></label>
+<label>Opération<select name="type" id="optype"><option value="DEPOT">Dépôt</option><option value="RETRAIT">Retrait</option><option value="PAIEMENT">Paiement en ligne</option></select></label>
+<label>Montant<input name="montant" id="montant" inputmode="decimal" required placeholder="0,00" autocomplete="off"></label><button class="btn primary" id="go" disabled>Exécuter l'opération</button>
+<div class="preview" id="preview" aria-live="polite"></div>
+<p class="mut small" style="grid-column:1/-1;margin:0">Au-delà de {{ seuil|money }} (ou son équivalent en devise), l'opération part chez un manager. Les retraits au-dessus de {{ SEUIL_COMM|money }} supportent 0,5 % de commission. Seuls les comptes actifs sont proposés.</p></form>{% endblock %}

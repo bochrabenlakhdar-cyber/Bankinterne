@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ c.prenom }} {{ c.nom }}{% endblock %}{% block h1 %}{{ c.prenom }} {{ c.nom }}{% endblock %}
+{% block body %}<div class="card"><div class="row2"><div class="infos" style="flex:1"><div><span>CIN</span>{{ c.cin }}</div><div><span>Téléphone</span>{{ c.tel or '–' }}</div>
+<div><span>Adresse</span>{{ c.adresse or '–' }}</div><div><span>Client depuis</span>{{ c.cree_le[:10] }}</div><div><span>Statut</span>{{ ('ACTIF' if c.actif else 'INACTIF')|badge }}</div></div>
+<form method="post" action="/clients/{{ c.id }}/toggle">{{ csrf_input() }}<button class="btn {{ 'danger' if c.actif }}">{{ 'Désactiver le client' if c.actif else 'Réactiver le client' }}</button></form></div>
+<details><summary class="btn">Modifier la fiche</summary><form method="post" action="/clients/{{ c.id }}/edit" class="form-grid" style="margin-top:.9rem">{{ csrf_input() }}
+<label>Nom<input name="nom" value="{{ c.nom }}" required></label><label>Prénom<input name="prenom" value="{{ c.prenom }}" required></label>
+<label>Téléphone<input name="tel" value="{{ c.tel or '' }}"></label><label>Adresse<input name="adresse" value="{{ c.adresse or '' }}"></label><button class="btn primary">Enregistrer</button></form></details></div>
+<h3>Comptes : un par type et par devise ({{ nb.values()|sum }} sur {{ TYPES|length * DEVISES|length }})</h3>
+{% for t, cls in TYPES.items() %}<div class="tgroup"><div class="row2" style="margin-bottom:.6rem">{{ t|tchip }}<span class="mut small">{{ nb[t] }} sur {{ DEVISES|length }} devises</span></div><div class="slots">
+{% for d in DEVISES %}{% set a = par_cle.get(t ~ '-' ~ d) %}
+{% if a %}<div class="slot t-{{ t|lower }} s-{{ a.statut|lower }}"><div class="row2" style="margin:0"><span class="devise">{{ d }}</span>{{ a.statut|badge }}</div><div class="bal">{{ a.solde|money(a.devise) }}</div>
+<div class="no">{{ a.numero }}</div><div class="small mut">Plafond de retrait : {{ a.plafond|money(a.devise) }}</div><p style="margin:.8rem 0 0"><a href="/comptes/{{ a.id }}">Gérer ce compte</a></p></div>
+{% elif can('comptes') and c.actif %}<form method="post" action="/clients/{{ c.id }}/comptes" class="slot vide">{{ csrf_input() }}<input type="hidden" name="type" value="{{ t }}"><input type="hidden" name="devise" value="{{ d }}">
+<div class="row2" style="margin:0"><span class="devise">{{ d }}</span><span class="mut small">Non ouvert</span></div><p class="small mut">Plafond initial : {{ cls.plafond_defaut(d)|money(d) }}</p><button class="btn primary">Ouvrir en {{ d }}</button></form>
+{% else %}<div class="slot vide"><span class="devise">{{ d }}</span><p class="mut small">Non ouvert</p></div>{% endif %}{% endfor %}</div></div>{% endfor %}
+{% if clos %}<div class="card flush"><h3 style="padding:1.1rem 1.2rem 0">Comptes clôturés</h3><table><tbody>{% for a in clos %}<tr><td>{{ a.type|tchip }}</td><td>{{ a.numero }}</td><td>{{ a.devise }}</td><td>{{ a.statut|badge }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endblock %}

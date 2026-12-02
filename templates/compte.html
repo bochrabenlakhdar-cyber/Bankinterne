@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ c.numero }}{% endblock %}{% block h1 %}Compte {{ c.numero }}{% endblock %}
+{% block body %}<div class="slot t-{{ c.type|lower }} card"><div class="row2">{{ c.type|tchip }}{{ c.statut|badge }}</div><div class="bal" style="font-size:2rem;font-weight:650">{{ c.solde|money(c.devise) }}</div>
+<div class="infos"><div><span>Titulaire</span><a href="/clients/{{ c.client_id }}">{{ c.client }}</a></div><div><span>Devise</span>{{ c.devise }}</div><div><span>Plafond de retrait</span>{{ c.plafond|money(c.devise) }}</div><div><span>Ouvert le</span>{{ c.ouvert_le[:10] }}</div></div></div>
+{% if c.statut != 'CLOTURE' %}<div class="card"><div class="toolbar" style="margin:0"><form class="inline" method="post" action="/comptes/{{ c.id }}/plafond">{{ csrf_input() }}
+<input name="plafond" inputmode="decimal" placeholder="Nouveau plafond" required aria-label="Nouveau plafond"><button class="btn">Modifier le plafond</button></form>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap">
+{% if c.statut == 'ACTIF' %}<form method="post" action="/comptes/{{ c.id }}/desactiver" data-confirm="Désactiver ce compte ? Aucune opération ne sera possible tant qu'il n'est pas réactivé.">{{ csrf_input() }}<button class="btn">Désactiver</button></form>
+{% elif c.statut == 'INACTIF' %}<form method="post" action="/comptes/{{ c.id }}/reactiver">{{ csrf_input() }}<button class="btn primary">Réactiver</button></form>
+{% else %}<form method="post" action="/comptes/{{ c.id }}/debloquer">{{ csrf_input() }}<button class="btn primary">Débloquer</button></form>{% endif %}
+{% if c.statut != 'BLOQUE' %}<form method="post" action="/comptes/{{ c.id }}/bloquer" data-confirm="Bloquer ce compte ?">{{ csrf_input() }}<button class="btn">Bloquer</button></form>{% endif %}
+<form method="post" action="/comptes/{{ c.id }}/cloturer" data-confirm="Clôturer définitivement ce compte ? Cette action est irréversible.">{{ csrf_input() }}<button class="btn danger">Clôturer</button></form></div></div>
+<p class="mut small" style="margin:.8rem 0 0">Désactivé : le compte est mis en pause par l'agence. Bloqué : le compte est gelé pour une raison de sécurité ou de conformité.</p></div>{% endif %}
+{% if rows is not none %}<div class="card flush"><h3 style="padding:1.1rem 1.2rem 0">Dernières opérations</h3><table><thead><tr><th>Date</th><th>Type</th><th class="num">Montant</th><th class="num">Commission</th><th>Statut</th><th>Agent</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.date[:16] }}</td><td>{{ r.type|op }}</td><td class="num">{{ r.montant|money(c.devise) }}</td><td class="num">{{ r.commission|money(c.devise) }}</td><td>{{ r.statut|badge }}</td><td>{{ r.employe or '–' }}</td></tr>
+{% else %}<tr><td colspan="6" class="mut">Aucune opération sur ce compte.</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endblock %}

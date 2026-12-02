@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Comptes{% endblock %}{% block h1 %}Comptes{% endblock %}
+{% block body %}<form class="card form-grid" method="get" data-auto><label>Recherche<input name="q" value="{{ p.q }}" placeholder="Numéro ou client"></label>
+<label>Type<select name="type"><option value="">Tous</option>{% for t, c in TYPES.items() %}<option value="{{ t }}" {{ 'selected' if p.type==t }}>{{ c.LIBELLE }}</option>{% endfor %}</select></label>
+<label>Devise<select name="devise"><option value="">Toutes</option>{% for d in DEVISES %}<option {{ 'selected' if p.devise==d }}>{{ d }}</option>{% endfor %}</select></label>
+<label>Statut<select name="statut"><option value="">Tous</option>{% for s in ['ACTIF','INACTIF','BLOQUE','CLOTURE'] %}<option value="{{ s }}" {{ 'selected' if p.statut==s }}>{{ s|capitalize }}</option>{% endfor %}</select></label><button class="btn primary">Filtrer</button></form>
+<div class="card flush"><table class="sortable"><thead><tr><th>Numéro</th><th>Client</th><th>Type</th><th class="num">Solde</th><th class="num">Plafond</th><th>Statut</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="/comptes/{{ r.id }}">{{ r.numero }}</a></td><td><a href="/clients/{{ r.client_id }}">{{ r.client }}</a></td><td>{{ r.type|tchip }}</td>
+<td class="num">{{ r.solde|money(r.devise) }}</td><td class="num">{{ r.plafond|money(r.devise) }}</td><td>{{ r.statut|badge }}</td></tr>
+{% else %}<tr><td colspan="6" class="mut">Aucun compte ne correspond. Les comptes s'ouvrent depuis la fiche du client.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

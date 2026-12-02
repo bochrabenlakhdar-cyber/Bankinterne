@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Clients{% endblock %}{% block h1 %}Clients{% endblock %}
+{% block body %}<div class="toolbar"><form class="inline" method="get"><input name="q" value="{{ q }}" placeholder="Filtrer : nom, prénom, CIN (touche /)" aria-label="Filtrer" data-filter="#tbl" data-count="cnt" style="min-width:300px"><button class="btn">Rechercher</button></form><span class="mut small"><span id="cnt">{{ rows|length }}</span> clients</span></div>
+<details class="panel"><summary class="btn primary">Nouveau client</summary><form method="post" class="card form-grid">{{ csrf_input() }}
+<label>Nom<input name="nom" required></label><label>Prénom<input name="prenom" required></label><label>CIN<input name="cin" required></label>
+<label>Téléphone<input name="tel" type="tel"></label><label>Adresse<input name="adresse"></label><button class="btn primary">Créer le client</button></form></details>
+<div class="card flush"><table id="tbl" class="sortable"><thead><tr><th>Client</th><th>CIN</th><th>Téléphone</th><th>Comptes</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="/clients/{{ r.id }}">{{ r.prenom }} {{ r.nom }}</a></td><td>{{ r.cin }}</td><td>{{ r.tel or '–' }}</td><td>{{ r.nb_comptes }} sur 3</td>
+<td>{{ ('ACTIF' if r.actif else 'INACTIF')|badge }}</td><td class="right"><a href="/clients/{{ r.id }}">Ouvrir la fiche</a></td></tr>
+{% else %}<tr><td colspan="6" class="mut">Aucun client trouvé. Créez le premier avec « Nouveau client ».</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} – BankInterne</title><link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head><body>
+<div class="toasts" role="status">{% for c, m in get_flashed_messages(with_categories=true) %}<div class="toast {{ c }}">{{ m }}</div>{% endfor %}</div>
+{% if user %}<input type="checkbox" id="nav-toggle" hidden>
+<aside class="side"><div class="brand">BankInterne<small>Gestion bancaire interne</small></div><nav>
+{% macro item(url, label, perm, ep) %}{% if not perm or can(perm) %}<a href="{{ url }}" class="{{ 'on' if page in ep }}">{{ label }}{% if ep[0] == 'validations' %}<span class="pill" id="pill" hidden></span>{% endif %}</a>{% endif %}{% endmacro %}
+{{ item('/', 'Tableau de bord', None, ['home']) }}{{ item('/clients', 'Clients', 'clients', ['clients','client']) }}{{ item('/comptes', 'Comptes', 'comptes', ['comptes','compte']) }}
+{{ item('/operations', 'Opérations', 'operations', ['operations']) }}{{ item('/validations', 'Validations', 'validation', ['validations']) }}{{ item('/historique', 'Historique', 'historique', ['historique']) }}
+{{ item('/rapports', 'Rapports', 'rapports', ['rapports']) }}{{ item('/avance', 'Crédits et cartes', 'avance', ['avance']) }}{{ item('/employes', 'Employés et droits', 'employes', ['employes']) }}{{ item('/audit', "Journal d'audit", 'audit', ['audit']) }}
+</nav></aside>
+<div class="main"><header class="top"><label for="nav-toggle" class="burger" aria-label="Menu">☰</label><h1>{% block h1 %}{% endblock %}</h1>
+<div class="who"><span>{{ user }} <span class="badge">{{ role }}</span></span><a href="/logout">Se déconnecter</a></div></header>
+<main>{% block body %}{% endblock %}</main></div>
+{% else %}{% block anon %}{% endblock %}{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+<script>setTimeout(()=>document.querySelectorAll('.toast').forEach(t=>t.remove()),6000)</script></body></html>
